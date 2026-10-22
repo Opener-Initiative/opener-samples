@@ -13,11 +13,24 @@
 #include "dectnrp_mac_helper.h"
 
 /**
- * @brief Test frame with one SDU containing User Flow 1 IE (and padding).
+ * @brief  Test frame: PHY Control Field Type 2 + MAC PDU with one
+ *         user-plane SDU on flow 1, padded to the transport block size.
  *
+ * Size derivation:
+ *   TBS (MCS 1, 1 slot, 1 spatial stream, mu = 1 / beta = 1) ...... 37 bytes
+ *     -> TS 103 636-3, Table C.2-1: 296 bit = 37 bytes
+ *   PHY header (PHY Control Field Type 2, Header Format 000) ....... 10 bytes
+ *     -> TS 103 636-4, 6.2.1, Table 6.2.1-2 (80 bit)
+ *   Frame total ........................................... 10 + 37 = 47 bytes
+ *
+ * @note  The array must be exactly 47 bytes, This is why we add 15 bytes of padding
+ *        "0x40, 0x0f" - the declared length 0x0f and the byte count must match.
+ *
+ * @see   ETSI TS 103 636-4, 5.6; 6.2.1 (Table 6.2.1-2); 6.3.4 (Table 6.3.4-2)
+ * @see   ETSI TS 103 636-3, 7.6.2; Annex C.2 (Table C.2-1)
  */
 static uint8_t frame[] = {
-	/* PHY header */
+	/* PHY header 10byte */
 	0x10,             /* Header format=0, packetlength-type=SLOTS, packet length=1 slot */
 	0x78,             /* Short Network ID */
 	0xee, 0xff,       /* Transmitter ID (short id)*/
@@ -31,15 +44,18 @@ static uint8_t frame[] = {
 	0x00, 0x17, /* No reset, sequence number=0x17 */
 
 	/* MAC mux header */
-	0x43, 0xd, /* Medium SDU, User Flow 1 IE, 13 bytes payload */
+	0x43, 0xf, /* Medium SDU, User Flow 1 IE, 15 bytes payload */
+	/* DLC header, service type 0 */
+	0x10,
+	/* CVG header, service type 0 */
+	0x03,
 	/* User Flow 1 IE + user payload Hello World!\n*/
 	0x48, 0x65, 0x6c, 0x6c, 0x6f, 0x20, 0x57, 0x6f, 0x72, 0x6c, 0x64, 0x21, 0x0a,
 
 	/* MAC mux header */
-	0x40, 0x11, /* Medium SDU, Padding IE, 17 bytes payload */
+	0x40, 0xf, /* Medium SDU, Padding IE, 15 bytes payload */
 	/* Padding IE */
-	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-	0x00, 0x00
+	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
 
 };
 
