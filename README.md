@@ -11,6 +11,11 @@ Before building the samples, install the following tools:
 1. **SEGGER J-Link Software and Documentation Pack**
 
    * https://www.segger.com/downloads/jlink/
+   * On Windows, add the J-Link installation folder to `PATH`, for example (adjust to the version you have installed locally):
+
+     ```powershell
+     [Environment]::SetEnvironmentVariable("Path", [Environment]::GetEnvironmentVariable("Path", "User") + ";C:\Program Files\SEGGER\JLink_V982", "User")
+     ```
 
 2. **Zephyr Development Environment**
 
