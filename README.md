@@ -52,6 +52,7 @@ west zephyr-export
 west packages pip --install -- -c constraints.txt
 west sdk install
 ```
+[uv](https://docs.astral.sh/uv/) can also be used to set up a python venv. For this, the dependencies from the pyproject.toml are used.
 
 ---
 
